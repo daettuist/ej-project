@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우은주 홈트 체크</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@300;400;600;700&display=swap" rel="stylesheet"><style id="css">
+/* VOICE: 다정한 코치, 짧고 힘 있는 말
+   IDEA: 헬스장 도장 카드 — 운동한 밤마다 도장을 쾅
+   PICTURE: 14칸 도장판이 화면의 주인공, 위에는 오늘 밤 10시 시계
+   COLOUR/TYPE: 밤 슬레이트 바탕, 산호 도장, 라일락 달(쉬는 날), 달빛 크림 / Black Han Sans + IBM Plex Sans KR
+   LAYOUT: 휴대폰 한 줄 기둥, 720px 이하 */
+:root{color-scheme:dark;--bg:#132029;--panel:#1b2c37;--panel2:#223644;--line:#2e4452;--ink:#f4efe6;--mute:#a3b3bc;--stamp:#ff5b3a;--rest:#b9a8ff;--moon:#f6e3a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans KR','NanumBarunGothic',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,14px) 48px}
+h1,.big,.num{font-family:'Black Han Sans','NanumBarunGothic',sans-serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top p{margin:0;color:var(--mute);font-size:14px}
+h1{margin:2px 0 0;font-size:clamp(32px,7vw,44px);line-height:1.05;text-wrap:balance}
+.range{font-size:14px;color:var(--mute);white-space:nowrap}
+
+.night{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--panel);border-radius:22px;padding:18px 18px 18px 14px;overflow:hidden}
+.night svg{width:76px;height:76px}
+.night .big{font-size:clamp(24px,5.4vw,32px);line-height:1.1}
+.night .lead{font-size:17px;font-weight:600;margin-bottom:2px}
+.night .sm{color:var(--mute);font-size:15px;margin-top:4px}
+.night.live{background:linear-gradient(120deg,#2b2036,#1b2c37 70%)}
+.night.live .big{color:var(--moon)}
+.live svg{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 10px #f6e3a880)}}
+.cta{grid-column:1/-1;min-height:52px;border-radius:14px;background:var(--stamp);color:#fff;font-weight:700;font-size:17px}
+.cta[disabled]{background:var(--panel2);color:var(--mute);cursor:default}
+
+.card{margin-top:18px;background:var(--panel);border-radius:22px;padding:18px clamp(12px,3vw,22px) 20px}
+.wk+.wk{margin-top:22px;padding-top:20px;border-top:1px dashed var(--line)}
+.wh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.wh b{font-size:17px}.wh span{color:var(--mute);font-size:13px;margin-left:6px}
+.pips{display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700;white-space:nowrap}
+.pip{width:11px;height:11px;border-radius:50%;border:2px solid var(--stamp)}.pip.on{background:var(--stamp)}
+.pips.goal{color:var(--moon)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.4vw,10px)}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0 8px;border-radius:14px;min-height:44px}
+.day:hover{background:var(--panel2)}
+.day .wd{font-size:13px;color:var(--mute)}.day .wd.we{color:#ff9a85}
+.day .dn{font-size:13px;font-weight:600}
+.slot{width:100%;max-width:52px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:2px solid var(--line);position:relative}
+.slot svg{width:100%;height:100%}
+.day.today .slot{border-color:var(--moon);box-shadow:0 0 0 3px #f6e3a833}
+.day.today .dn{color:var(--moon)}
+.day.done .slot{border-color:transparent}
+.day.rest .slot{border-color:transparent;background:#b9a8ff1f}
+.day.miss .slot{border-style:dashed;opacity:.55}
+.day.future .slot{opacity:.7}
+.memo-dot{position:absolute;right:-1px;top:-1px;width:10px;height:10px;border-radius:50%;background:var(--moon);border:2px solid var(--panel)}
+.stamp{color:var(--stamp);transform:rotate(-14deg)}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:rotate(-14deg) scale(1.8);opacity:0}100%{transform:rotate(-14deg) scale(1);opacity:1}}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.st{background:var(--panel);border-radius:18px;padding:14px 12px}
+.st .num{font-size:clamp(26px,6vw,34px);line-height:1}
+.st .num small{font-size:.5em;color:var(--mute)}
+.st p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.cheer{margin:16px 2px 0;font-size:16px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--mute)}
+.lg{display:flex;gap:14px;flex-wrap:wrap}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.ghost{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--mute);font-size:14px}
+
+.back{position:fixed;inset:0;background:#05101699;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.back.open{display:flex}
+.sheet{width:min(560px,100%);background:var(--panel);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{margin:0 0 4px;font-size:22px}.sheet .hint{margin:0 0 14px;color:var(--mute);font-size:14px}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{min-height:64px;border-radius:14px;background:var(--panel2);border:2px solid transparent;font-weight:600;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.opt small{font-weight:400;font-size:12px;color:var(--mute)}
+.opt[aria-pressed=true]{border-color:var(--ink)}
+.opt.d[aria-pressed=true]{border-color:var(--stamp);background:#ff5b3a26}
+.opt.r[aria-pressed=true]{border-color:var(--rest);background:#b9a8ff26}
+.opt[disabled]{opacity:.4;cursor:not-allowed}
+label{display:block;margin:16px 0 6px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=password]{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px;font-family:inherit}
+.msg{min-height:20px;margin:10px 0 0;font-size:14px;color:#ffb3a3}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1;min-height:50px;border-radius:14px;font-weight:700}
+.save{background:var(--ink);color:var(--bg)}.cancel{background:var(--panel2)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--moon);color:#1a1a1a;padding:12px 18px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:10;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1}
+.cel{position:fixed;inset:0;z-index:11;display:none;align-items:center;justify-content:center;background:#0a141aee;padding:24px 16px;overflow-y:auto}
+.cel.open{display:flex}
+.cel canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.cbox{position:relative;width:min(420px,100%);text-align:center;animation:up .4s ease-out}
+.medal{width:min(170px,44vw);margin:0 auto 6px;display:block;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.ck{margin:0;color:var(--moon);font-weight:600;font-size:16px}
+.cbox h2{margin:4px 0 6px;font-family:'Black Han Sans','NanumBarunGothic',sans-serif;font-weight:400;font-size:clamp(36px,10vw,48px);line-height:1.05;text-wrap:balance}
+.cs{margin:0 0 16px;color:var(--mute);font-size:15px}
+.crow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin-bottom:14px}
+.crow span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute)}
+.crow svg{width:44px;height:44px}
+.cmemo{list-style:none;margin:0 0 16px;padding:12px 14px;background:var(--panel);border-radius:14px;text-align:left;font-size:14px}
+.cmemo li+li{margin-top:4px}.cmemo b{color:var(--moon);font-weight:600;margin-right:6px}
+.cline{margin:0 0 18px;font-size:17px;font-weight:600}
+.cbtn{width:100%;min-height:54px;border-radius:14px;background:var(--stamp);color:#fff;font-weight:700;font-size:17px}
+button.pips{min-height:44px;padding:0 10px;margin-right:-10px;border-radius:12px}button.pips:hover{background:var(--panel2)}
+@media(max-width:420px){.day .wd,.day .dn{font-size:12px}.stats{gap:6px}.st{padding:12px 9px}.night svg{width:60px;height:60px}}
+</style></head><body><div id="app"></div><script>{
+/* ▼▼▼ 여기에 구글 Apps Script 웹 앱 주소(…/exec)를 따옴표 안에 붙여 넣으세요 ▼▼▼ */
+const API_URL='https://script.google.com/macros/s/AKfycbx20Gq4ID646YACVvATeqiQKTfmivBcBGw5EWdqQwDKNdL7kzhLDQgU04Ro_KgU335m/exec';
+/* ▲▲▲ 이 줄만 바꾸면 됩니다 ▲▲▲ */
+
+const KEY='ueunju-hometraining-sync';
+const WD='일월화수목금토';
+const DAYS=Array.from({length:14},(_,i)=>new Date(2026,11,8+i));
+const k=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const md=d=>(d.getMonth()+1)+'.'+d.getDate();
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const hhmm=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* 이 기기의 임시 보관함: 화면을 바로 띄우고, 인터넷이 끊겼을 때 못 보낸 기록을 기억 */
+let state={days:{}},pending={};
+try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c){state.days=c.days||{};pending=c.pending||{}}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify({days:state.days,pending}))}catch(e){}};
+
+const MOON='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="#f6e3a8"/><circle cx="54" cy="31" r="26" fill="var(--panel)"/><circle cx="25" cy="48" r="3" fill="#e5cf8f"/><circle cx="33" cy="60" r="2" fill="#e5cf8f"/></svg>';
+const STAMP='<svg class="stamp" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#ff5b3a2e" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="15.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/><path d="M15 24.5l6 6 12-13" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const REST='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="22" cy="25" r="12" fill="#b9a8ff"/><circle cx="29" cy="20" r="10.5" fill="#1f2c3b"/></svg>';
+
+const week=i=>DAYS.slice(i*7,i*7+7);
+const cnt=(ds,s,skip)=>ds.filter(d=>k(d)!==skip&&state.days[k(d)]&&state.days[k(d)].s===s).length;
+let last=null;
+
+function tonight(){
+  const t=today(),n=new Date(),m=n.getHours()*60+n.getMinutes(),day=state.days[k(t)],s=day&&day.s;
+  const total=cnt(DAYS,'done');
+  if(t<DAYS[0])return{big:'곧 시작해요',sm:'12월 8일(화) 밤 10시에 첫 도장',live:0,btn:0};
+  if(t>DAYS[13])return{big:'2주 완주!',sm:'2주 동안 '+total+'번 운동했어요',live:0,btn:0};
+  if(s==='done')return{big:'오늘 도장 쾅!',sm:day.m?'오늘 한 운동: '+esc(day.m):'푹 자고 내일 또 만나요',live:0,btn:1};
+  if(s==='rest')return{big:'오늘은 쉬는 날',sm:'몸을 쉬게 하는 것도 운동이에요',live:0,btn:1};
+  if(m<1320){const r=1320-m;return{lead:'밤 10시까지 남은 시간은',big:(r>=60?Math.floor(r/60)+'시간 ':'')+(r%60)+'분',sm:'오늘 운동 시간은 밤 10:00 – 11:00',live:0,btn:1}}
+  if(m<1380)return{big:'지금 운동 시간! '+(1380-m)+'분 남음',sm:'매트 깔고 시작해요',live:1,btn:1};
+  return{big:'오늘 운동했나요?',sm:'했다면 아래 버튼으로 도장을 찍어요',live:0,btn:1};
+}
+
+function render(){
+  const t=today(),tk=k(t),N=tonight(),total=cnt(DAYS,'done'),rest=cnt(DAYS,'rest');
+  const wi=t<DAYS[7]?0:1,inR=t>=DAYS[0]&&t<=DAYS[13];
+  const wd=cnt(week(wi),'done'),need=Math.max(0,5-wd);
+  const weeks=[0,1].map(i=>{
+    const ds=week(i),dn=cnt(ds,'done');
+    const pips=Array.from({length:5},(_,j)=>'<i class="pip'+(j<dn?' on':'')+'"></i>').join('');
+    const cells=ds.map(d=>{
+      const key=k(d),e=state.days[key],s=e&&e.s,w=d.getDay();
+      const cls=['day',key===tk?'today':'',s||'',(!s&&d<t)?'miss':'',d>t?'future':''].join(' ');
+      const icon=s==='done'?STAMP.replace('class="stamp"',key===last?'class="stamp pop"':'class="stamp"'):s==='rest'?REST:'';
+      const lbl=md(d)+' '+WD[w]+'요일, '+(s==='done'?'운동 완료':s==='rest'?'쉬는 날':d<t?'기록 없음':'아직 비어 있음');
+      return '<button class="'+cls+'" data-k="'+key+'" aria-label="'+lbl+'"><span class="wd'+(w===0||w===6?' we':'')+'">'+WD[w]+'</span><span class="slot">'+icon+(e&&e.m?'<span class="memo-dot"></span>':'')+'</span><span class="dn">'+md(d)+'</span></button>';
+    }).join('');
+    return '<div class="wk"><div class="wh"><div><b>'+(i+1)+'주차</b><span>'+md(ds[0])+' – '+md(ds[6])+'</span></div>'+(dn>=5?'<button class="pips goal" data-cel="'+i+'" aria-label="'+(i+1)+'주차 미션 달성 축하 다시 보기">'+pips+' '+dn+'/5</button>':'<div class="pips">'+pips+' '+dn+'/5</div>')+'</div><div class="grid">'+cells+'</div></div>';
+  }).join('');
+  const cheer=!inR?(t>DAYS[13]?(total>=10?'목표 10회 달성! 2주를 끝까지 해냈어요.':'끝까지 기록한 것만으로도 충분히 잘했어요.'):'오늘 밤 첫 도장을 기다리고 있어요.')
+    :need===0?(wi+1)+'주차 목표 달성! 남은 날은 보너스예요.':'이번 주 '+need+'번 더 하면 주 5회 목표 달성!';
+  document.getElementById('app').innerHTML=
+  '<div class="wrap"><header class="top"><div><p>홈트레이닝 · 주 5회 · 밤 10–11시</p><h1>우은주의 2주 도장판</h1></div><div class="range">2026. 12. 8(화) – 12. 21(월)</div></header>'+
+  '<section class="night'+(N.live?' live':'')+'">'+MOON+'<div>'+(N.lead?'<div class="lead">'+N.lead+'</div>':'')+'<div class="big">'+N.big+'</div><div class="sm">'+N.sm+'</div></div>'+
+  '<button class="cta" id="todayBtn"'+(N.btn?'':' disabled')+'>'+(state.days[tk]?'오늘 기록 고치기':'오늘 도장 찍기')+'</button></section>'+
+  '<section class="card" aria-label="2주 달력">'+weeks+'</section>'+
+  '<section class="stats"><div class="st"><div class="num">'+total+'<small> / 10</small></div><p>운동한 날</p></div><div class="st"><div class="num">'+Math.max(0,10-total)+'</div><p>남은 목표</p></div><div class="st"><div class="num">'+rest+'<small> / 4</small></div><p>쉬는 날</p></div></section>'+
+  '<p class="cheer">'+cheer+'</p>'+
+  '<footer class="foot"><div class="lg"><span><i style="background:var(--stamp)"></i>운동 완료</span><span><i style="background:var(--rest)"></i>쉬는 날</span><span><i style="border:2px dashed var(--mute)"></i>기록 없음</span></div><button class="ghost" id="sync">새로고침</button></footer></div>';
+  last=null;
+}
+
+const toastEl=document.createElement('div');toastEl.className='toast';toastEl.setAttribute('role','status');document.body.appendChild(toastEl);
+let tt;const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2400)};
+
+/* ── 구글 시트와 주고받기 ── */
+async function api(body){
+  const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'fail');
+  return j;
+}
+let busy=false;
+async function sync(manual){
+  if(!API_URL){if(manual)toast('아직 구글 시트와 연결 전이에요');return}
+  if(busy)return;busy=true;
+  try{
+    const items=Object.keys(pending).map(d=>({d:d,s:pending[d].s,m:pending[d].m}));
+    const j=await api(items.length?{action:'set',items:items}:{action:'list'});
+    pending={};state.days=j.days||{};saveLocal();
+    if(manual)toast('최신 기록을 불러왔어요');
+    if(!back.classList.contains('open'))render();
+    checkCel();
+  }catch(e){
+    if(manual||Object.keys(pending).length)toast('인터넷 연결을 확인해 주세요 · 기록은 이 기기에 잠시 보관돼요');
+  }finally{busy=false}
+}
+
+/* ── 기록 시트 ── */
+const back=document.createElement('div');back.className='back';
+back.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh"><h2 id="sh"></h2><p class="hint" id="shint"></p><div class="opts"><button class="opt d" data-s="done">운동 완료<small>도장 쾅</small></button><button class="opt r" data-s="rest">쉬는 날<small>주 2번까지</small></button><button class="opt" data-s="">비우기<small>기록 지우기</small></button></div><label for="memo">오늘 한 운동 (선택)</label><input type="text" id="memo" maxlength="40" placeholder="예: 스쿼트 50개, 플랭크 3분"><p class="msg" id="msg"></p><div class="row"><button class="cancel" id="cancel">닫기</button><button class="save" id="ok">저장</button></div></div>';
+document.body.appendChild(back);
+let cur=null,sel='';
+function openSheet(key){
+  const d=DAYS.find(x=>k(x)===key);if(!d)return;
+  const e=state.days[key]||{},fut=d>today();
+  cur=key;sel=e.s||'';
+  back.querySelector('#sh').textContent=md(d)+' ('+WD[d.getDay()]+') 기록';
+  back.querySelector('#shint').textContent=fut?'아직 오지 않은 날이에요. 쉬는 날만 미리 정할 수 있어요.':'밤 10시 – 11시 운동, 어떻게 됐나요?';
+  back.querySelector('[data-s=done]').disabled=fut;
+  back.querySelector('#memo').value=e.m||'';
+  back.querySelector('#msg').textContent='';
+  marks();back.classList.add('open');
+  setTimeout(()=>{const b=back.querySelector('.opt:not([disabled])');b&&b.focus()},50);
+}
+function marks(){back.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===sel)))}
+function closeSheet(){back.classList.remove('open');const b=document.querySelector('[data-k="'+cur+'"]');b&&b.focus();cur=null}
+back.addEventListener('click',e=>{
+  if(e.target===back||e.target.id==='cancel')return closeSheet();
+  const o=e.target.closest('.opt');if(o&&!o.disabled){sel=o.dataset.s;marks();back.querySelector('#msg').textContent='';return}
+  if(e.target.id==='ok'){
+    const d=DAYS.find(x=>k(x)===cur),wi=d<DAYS[7]?0:1;
+    if(sel==='rest'&&cnt(week(wi),'rest',cur)>=2){back.querySelector('#msg').textContent='이번 주 쉬는 날은 이미 2번이에요. 주 5회를 지키려면 다른 날을 비워 주세요.';return}
+    const memo=back.querySelector('#memo').value.trim(),before=cnt(week(wi),'done');
+    if(sel)state.days[cur]={s:sel,m:memo};else delete state.days[cur];
+    pending[cur]={s:sel,m:sel?memo:''};
+    if(sel==='done')last=cur;
+    saveLocal();render();closeSheet();sync();
+    const after=cnt(week(wi),'done');
+    if(sel==='done'&&after>=5&&before<5){seen[wi]=1;saveSeen();setTimeout(()=>celebrate(wi),350)}
+    else toast(sel==='done'?'도장 쾅! 오늘도 해냈어요':sel==='rest'?'쉬는 날로 표시했어요':'기록을 비웠어요');
+  }
+});
+
+/* ── 주차 미션 달성 축하 화면 ── */
+let seen={};try{seen=JSON.parse(localStorage.getItem(KEY+'-seen')||'{}')||{}}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem(KEY+'-seen',JSON.stringify(seen))}catch(e){}};
+const cel=document.createElement('div');cel.className='cel';
+cel.innerHTML='<canvas aria-hidden="true"></canvas><div class="cbox" role="dialog" aria-modal="true" aria-labelledby="celh"><div id="cbody"></div><button class="cbtn" id="cclose">계속하기</button></div>';
+document.body.appendChild(cel);
+let raf=0;
+function medal(n){return '<svg class="medal" viewBox="0 0 160 160" aria-hidden="true"><g transform="rotate(-10 80 80)"><circle cx="80" cy="80" r="70" fill="#ff5b3a"/><circle cx="80" cy="80" r="70" fill="none" stroke="#ffb3a3" stroke-width="3"/><circle cx="80" cy="80" r="56" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5"/><text x="80" y="92" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="54" fill="#fff">'+n+'회</text><text x="80" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">MISSION</text></g><path d="M118 22l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#f6e3a8"/><path d="M30 120l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="#b9a8ff"/></svg>'}
+function celebrate(i){
+  const ds=i===2?DAYS:week(i),done=ds.filter(d=>state.days[k(d)]&&state.days[k(d)].s==='done');
+  const final=i===1&&cnt(week(0),'done')>=5;
+  const list=final?DAYS.filter(d=>state.days[k(d)]&&state.days[k(d)].s==='done'):done;
+  const memos=list.filter(d=>state.days[k(d)].m);
+  const head=final?{ck:'2주 챌린지',h:'완주를 축하해요!',cs:'12.8 – 12.21 · '+list.length+'번의 밤을 해냈어요',line:'우은주 님, 2주 동안 밤 10시의 약속을 지켜 냈어요.'}
+    :{ck:(i+1)+'주차 미션',h:'미션 달성!',cs:md(ds[0])+' – '+md(ds[6])+' · 주 5회 홈트 성공',line:i===0?'이 기세 그대로 2주차도 함께 가요.':'마지막 주를 멋지게 채웠어요.'};
+  cel.querySelector('#cbody').innerHTML=medal(list.length)+'<p class="ck">'+head.ck+'</p><h2 id="celh">'+head.h+'</h2><p class="cs">'+head.cs+'</p>'+
+    '<div class="crow">'+list.map(d=>'<span>'+STAMP+md(d)+'</span>').join('')+'</div>'+
+    (memos.length?'<ul class="cmemo">'+memos.map(d=>'<li><b>'+md(d)+'</b>'+esc(state.days[k(d)].m)+'</li>').join('')+'</ul>':'')+
+    '<p class="cline">'+head.line+'</p>';
+  cel.classList.add('open');setTimeout(()=>cel.querySelector('#cclose').focus(),60);
+  confetti();
+}
+function closeCel(){cel.classList.remove('open');cancelAnimationFrame(raf);const c=cel.querySelector('canvas');c.getContext('2d').clearRect(0,0,c.width,c.height)}
+cel.addEventListener('click',e=>{if(e.target.id==='cclose')closeCel()});
+function confetti(){
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+  const c=cel.querySelector('canvas'),x=c.getContext('2d'),r=window.devicePixelRatio||1,W=c.width=innerWidth*r,H=c.height=innerHeight*r;
+  const cols=['#ff5b3a','#b9a8ff','#f6e3a8','#f4efe6','#ff9a85'];
+  const P=Array.from({length:150},()=>({x:Math.random()*W,y:-Math.random()*H*.7,w:(6+Math.random()*8)*r,h:(4+Math.random()*5)*r,vy:(2.2+Math.random()*3)*r,vx:(Math.random()-.5)*2*r,a:Math.random()*6,va:(Math.random()-.5)*.25,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();cancelAnimationFrame(raf);
+  const step=t=>{x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+    if(t-t0<5000)raf=requestAnimationFrame(step);else x.clearRect(0,0,W,H)};
+  raf=requestAnimationFrame(step);
+}
+/* 다른 기기에서 달성했어도 이 기기에서 한 번은 축하 */
+function checkCel(){if(cel.classList.contains('open')||back.classList.contains('open'))return;for(const i of [0,1]){if(cnt(week(i),'done')>=5&&!seen[i]){seen[i]=1;saveSeen();celebrate(i);return}}}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(back.classList.contains('open'))closeSheet();if(cel.classList.contains('open'))closeCel()}});
+document.getElementById('app').addEventListener('click',e=>{
+  const d=e.target.closest('.day');if(d)return openSheet(d.dataset.k);
+  if(e.target.id==='todayBtn')return openSheet(k(today()));
+  if(e.target.id==='sync')return sync(true);
+  const c=e.target.closest('[data-cel]');if(c)return celebrate(+c.dataset.cel);
+});
+/* 다른 기기에서 찍은 도장도 보이도록: 앱으로 돌아올 때마다 다시 맞춤 */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+render();sync();
+setInterval(()=>{if(!back.classList.contains('open'))render()},30000);
+}</script>
+</body></html>
